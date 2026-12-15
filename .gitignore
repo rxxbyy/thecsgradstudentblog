@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.env*
+.DS_Store
+research_notes/
+reports/
+drafts/
+.cache/
+test-results/
+playwright-report/

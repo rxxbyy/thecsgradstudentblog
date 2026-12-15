@@ -1,0 +1,150 @@
+---
+import { render } from "astro:content";
+import Layout from "../../../components/Layout.astro";
+import List from "../../../components/List.astro";
+import { posts, home, url, date, minutes, type Post } from "../../../lib/posts";
+import "katex/dist/katex.min.css";
+export async function getStaticPaths() {
+  return (await posts()).map((post) => ({
+    params: {
+      locale: post.data.lang === "es" ? "es" : undefined,
+      slug: post.data.path,
+    },
+    props: { post },
+  }));
+}
+interface Props {
+  post: Post;
+}
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const sections = headings.filter((h) => h.depth === 2);
+const {
+  title,
+  summary,
+  date: published,
+  updated,
+  lang,
+  tags,
+  pair,
+} = post.data;
+const es = lang === "es";
+const all = await posts();
+const alternate = all.find((p) => p.data.pair === pair && p.data.lang !== lang);
+const related = all
+  .filter(
+    (p) =>
+      p.data.lang === lang &&
+      p.data.pair !== pair &&
+      p.data.tags.some((t) => tags.includes(t)),
+  )
+  .slice(0, 2);
+---
+
+<Layout
+  lang={lang}
+  title={title}
+  alt={alternate && url(alternate)}
+  active="article"
+>
+  <article>
+    <h1>{title}</h1>
+    <p class="lead">{summary}</p>
+    <div class="byline flex flex-wrap items-center gap-3">
+      {date(published, lang)}{" "}
+      {updated &&
+        (es ? " · Actualizado " : " · Updated ") + date(updated, lang)}{" "}
+      · {es ? "Unos" : "About"} {minutes(post)} min
+      {alternate && (
+        <a data-lang={alternate.data.lang} href={url(alternate)}>
+          {es ? "English" : "Español"} ↗
+        </a>
+      )}
+    </div>
+    <div class="reader enhance flex items-center gap-5">
+      <details>
+        <summary>{es ? "Tamaño del texto" : "Text size"}</summary>
+        <div class="menu">
+          {["small", "medium", "large"].map((s, i) => (
+            <button data-size={s}>
+              {
+                (es
+                  ? ["Pequeño", "Mediano", "Grande"]
+                  : ["Small", "Medium", "Large"])[i]
+              }
+            </button>
+          ))}
+        </div>
+      </details>
+      <button id="focus" data-exit={es ? "Salir" : "Exit focus"}>
+        {es ? "Concentración" : "Focus"}
+      </button>
+      <button id="full" hidden>
+        {es ? "Pantalla completa" : "Full screen"}
+      </button>
+    </div>
+    {sections.length >= 3 && (
+      <details class="outline">
+        <summary>{es ? "Contenido" : "Contents"}</summary>
+        {sections.map((h) => (
+          <a href={"#" + h.slug}>{h.text}</a>
+        ))}
+      </details>
+    )}
+    <div class="prose">
+      <Content />
+    </div>
+    <div class="tags">
+      {tags.map((t) => (
+        <a href={home(lang) + "topics/" + t + "/"}>#{t}</a>
+      ))}
+    </div>
+  </article>
+  {related.length > 0 && (
+    <aside>
+      <h2>{es ? "Para seguir leyendo" : "Related writing"}</h2>
+      <List list={related} lang={lang} />
+    </aside>
+  )}
+</Layout>
+<script>
+  const focusButton = document.querySelector<HTMLButtonElement>("#focus")!;
+  const full = document.querySelector<HTMLButtonElement>("#full")!;
+  const label = focusButton.textContent;
+  function toggle(active: boolean) {
+    const at = [...document.querySelectorAll("article > h1,.prose > *")].find(
+      (el) => el.getBoundingClientRect().bottom > 80,
+    );
+    const top = at?.getBoundingClientRect().top || 0;
+    document.body.classList.toggle("focused", active);
+    focusButton.textContent = active ? focusButton.dataset.exit! : label;
+    full.hidden =
+      !active || !document.fullscreenEnabled || !!document.fullscreenElement;
+    if (at) scrollBy(0, at.getBoundingClientRect().top - top);
+    focusButton.focus({ preventScroll: true });
+  }
+  focusButton.onclick = () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else toggle(!document.body.classList.contains("focused"));
+  };
+  full.onclick = async () => {
+    try {
+      await document.documentElement.requestFullscreen();
+    } catch {
+      full.hidden = true;
+      focusButton.focus();
+    }
+  };
+  document.addEventListener("fullscreenchange", () =>
+    toggle(!!document.fullscreenElement),
+  );
+  document
+    .querySelectorAll(".prose table,.prose .katex-display")
+    .forEach((el) => {
+      const box = document.createElement("div");
+      box.className = "wide";
+      box.tabIndex = 0;
+      el.before(box);
+      box.append(el);
+    });
+</script>

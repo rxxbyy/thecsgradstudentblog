@@ -1,0 +1,208 @@
+---
+/* Reproducible pen strokes, generated only at build time. */
+let seed = 370;
+const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const repeat = (n: number, fn: (i: number) => string) =>
+  Array.from({ length: n }, (_, i) => fn(i)).join("");
+const line = (x: number, y: number, dx: number, dy: number) =>
+  "M" +
+  Math.round(x) +
+  " " +
+  Math.round(y) +
+  "l" +
+  Math.round(dx) +
+  " " +
+  Math.round(dy);
+const waves = repeat(230, () => {
+  const x = 10 + 570 * random(),
+    y = random() ** 1.5 * 104;
+  return line(x, 196 + y, random() * (12 + y * 0.44) + 2, 0);
+});
+const coast = (x: number) =>
+  300 -
+  110 * Math.sin((x - 178) / 295) -
+  9 * Math.sin(x / 31) -
+  4 * Math.cos(x / 10);
+const edge = Array.from({ length: 202 }, (_, i) => [
+  177 + 2 * i,
+  Math.round(coast(177 + 2 * i) + random() * 4),
+]);
+const cliff = repeat(700, () => {
+  const x = 182 + random() * 390,
+    y = coast(x) + random() ** 1.9 * (302 - coast(x));
+  return line(x, y, -random() * 16 - 3, random() * 9 + 2);
+});
+const shrub = repeat(130, () => {
+  const x = 290 + random() * 285,
+    y = coast(x) + 1;
+  return repeat(4, () => line(x, y, random() * 12 - 6, -random() * 10));
+});
+---
+
+<svg
+  class="coast"
+  viewBox="0 0 600 320"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.4"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  <defs>
+    <clipPath id="frame">
+      <path d="M0 0H580V300H0Z" />
+    </clipPath>
+    <linearGradient id="fade">
+      <stop stop-color="white" stop-opacity="0" />
+      <stop offset=".12" stop-color="white" />
+      <stop offset=".94" stop-color="white" />
+      <stop offset="1" stop-color="white" stop-opacity="0" />
+    </linearGradient>
+    <mask id="edges">
+      <rect width="600" height="320" fill="url(#fade)" />
+    </mask>
+  </defs>
+  <g mask="url(#edges)" clip-path="url(#frame)">
+    <circle
+      id="sun"
+      cx="195"
+      cy="127"
+      r="64"
+      fill="var(--clay)"
+      stroke="none"
+    />
+    <g stroke-width="1">
+      <path
+        d="M4 192H585M10 178l50 -9 19 2 27 -4 28 5 20 -2 30 6 22 -3 22 6 34 3 21 10H5"
+        fill="var(--paper)"
+      />
+      <path d="M4 192l49 -7 28 -7 23 1 21 -2 37 10 20 1 15 4m-96 -14 40 11m24 -17 44 10 15 -1 33 10m-36 -14 33 6" />
+      <path d={waves} stroke-width=".9" />
+      <path
+        d={repeat(65, () =>
+          line(
+            194 + (random() - 0.5) * 65,
+            196 + random() * 94,
+            random() * 22,
+            0,
+          ),
+        )}
+        stroke="var(--paper)"
+        stroke-width="3"
+      />
+      <path
+        d="M238 212l61 -25 12 -8 37 -6 38 -21 44 3 47 -12 111 8V216H239Z"
+        fill="var(--paper)"
+      />
+      <path
+        d={repeat(95, () => {
+          const x = random() * 152;
+          return line(265 + x, 208 - random() * x * 0.3, -random() * 22, 5);
+        })}
+      />
+      <path d="M0 110h97m-44 -7h59m-22 13h54m112 -44h48m-27 -6h46m-15 65h30m-50 5h75" />
+    </g>
+    <g id="gulls" stroke-width="2.2">
+      <path d="M279 100q12 -2 16 5q3 -8 16 -10m-62 -15q9 0 13 5q1 -6 9 -8m48 37q7 -1 10 3q2 -5 10 -7" />
+    </g>
+    <path
+      d="M167 306L182 279 219 270 232 253 286 241 310 219 364 213 390 180 457 172 600 163V310Z"
+      fill="var(--paper)"
+      stroke="none"
+    />
+    <path
+      d={"M" + edge.join(" ") + "L600 315H177Z"}
+      fill="var(--paper)"
+      stroke-width="2.4"
+    />
+    <path d={cliff} stroke-width="1.2" />
+    <path d={shrub} />
+    <path
+      d="M250 293l53 -26 21 -20 61 -21 19 -15 75 -14m-165 79 58 -30 31 -5 23 -11 63 -19m-127 80 76 -28 24 -19 85 -22m-111 70 61 -32 42 -12 36 -22"
+      stroke-width="2.4"
+    />
+    <path
+      d="M376 208 387 192 480 192 503 211M476 201l49 -13 58 11"
+      fill="var(--paper)"
+    />
+    <path
+      d={repeat(95, () =>
+        line(
+          390 + random() * 185,
+          193 + random() * 15,
+          -random() * 12,
+          random() * 8,
+        ),
+      )}
+    />
+    <!-- concrete footing and lattice -->
+    <g stroke-width="2" fill="var(--paper)">
+      <path d="M385 195v-10l11 -5h76l9 5v10zM385 185h96M465 185v10m4 -9v8m5 -8v9" />
+      <path d="M399 180l26 -71h19l21 71h-10l-21 -62 -25 62z" />
+      <path
+        d="M413 169l37 -12 -25 -15 13 -10m-16 24 35 22h-49l37 -42"
+        fill="none"
+      />
+      <path d="M423 110h22v12h-22z" />
+    </g>
+    <g
+      transform="translate(419 91) rotate(-32)"
+      fill="var(--paper)"
+      stroke-width="2"
+    >
+      <path d="M-82 -11Q0 99 82 -11Z" />
+      <path
+        d="M-82 -11Q0 78 82 -11M-51 -8Q0 85 51 -8M-21 -5Q0 85 21 -5M0 43V-9"
+        fill="none"
+        stroke-width="1.2"
+      />
+      <ellipse cy="-11" rx="82" ry="17" />
+      <ellipse cy="-11" rx="76" ry="13" stroke-width="1" />
+      <path d="M-65 -3L0 -65 64 -3M0 -65V2" fill="none" />
+      <path d="M-5 -69h10v11H-5z" fill="currentColor" />
+      <path d="M-5 -64h10" stroke="var(--paper)" />
+    </g>
+    {[
+      [508, 201, 1],
+      [535, 201, 1.4],
+      [369, 206, 0.64],
+      [554, 203, 0.79],
+      [341, 222, 0.43],
+    ].map(([x, y, s]) => (
+      <g
+        transform={"translate(" + x + " " + y + ") scale(" + s + ")"}
+        fill="currentColor"
+      >
+        <path d="M0 2V-67" stroke-width="3" />
+        <path
+          d={repeat(27, (i) =>
+            line(
+              0,
+              -70 + i * 2,
+              (random() * 0.8 + 0.25) * (i % 2 ? 1 : -1) * (3 + i * 0.54),
+              4 + i * 0.28,
+            ),
+          )}
+          stroke-width="3"
+        />
+      </g>
+    ))}
+  </g>
+</svg>
+<script>
+  const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+  if (motion.matches)
+    requestAnimationFrame(async () => {
+      const { gsap } = await import("gsap");
+      gsap.matchMedia().add(motion.media, () => {
+        gsap.from("#sun", { y: 14, duration: 1.2, ease: "power2.out" });
+        gsap.from("#gulls", {
+          x: -16,
+          y: 6,
+          duration: 1.6,
+          ease: "power2.out",
+        });
+      });
+    });
+</script>

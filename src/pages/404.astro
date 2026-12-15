@@ -1,0 +1,13 @@
+---
+import { home } from "../lib/posts";
+import Layout from "../components/Layout.astro";
+---
+
+<Layout lang="en" title="404" active="404">
+  <section class="about">
+    <h1>
+      Page not found<span>.</span>
+    </h1>
+    <a href={home("en") + "archive/"}>Browse the archive →</a>
+  </section>
+</Layout>

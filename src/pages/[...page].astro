@@ -1,0 +1,150 @@
+---
+import Layout from "../components/Layout.astro";
+import Coast from "../components/Coast.astro";
+import List from "../components/List.astro";
+import { languages, posts, edition, home, type Lang } from "../lib/posts";
+export async function getStaticPaths() {
+  const list = await posts();
+  return languages.flatMap((lang) =>
+    [
+      "",
+      "archive",
+      "about",
+      ...new Set(list.flatMap((p) => p.data.tags.map((t) => "topics/" + t))),
+    ].map((path) => ({
+      params: {
+        page:
+          ((lang === "es" ? "es/" : "") + path).replace(/\/$/, "") || undefined,
+      },
+      props: { lang, path },
+    })),
+  );
+}
+interface Props {
+  lang: Lang;
+  path: string;
+}
+const { lang, path } = Astro.props;
+const es = lang === "es",
+  base = home(lang),
+  other = home(es ? "en" : "es");
+const topic = path.split("/")[1];
+const title =
+  topic ||
+  (path === "archive"
+    ? es
+      ? "Archivo"
+      : "Archive"
+    : path === "about"
+      ? es
+        ? "Acerca de"
+        : "About"
+      : undefined);
+const list = edition(await posts(), lang).filter(
+  (p) => !topic || p.data.tags.includes(topic),
+);
+const year = (p: (typeof list)[number]) => p.data.date.getUTCFullYear();
+---
+
+<Layout
+  lang={lang}
+  title={title}
+  alt={other + (path ? path + "/" : "")}
+  active={path}
+>
+  {!path ? (
+    <>
+      <section class="hero">
+        <div>
+          <h1>
+            {es ? "Notas de" : "Notes from"}
+            <br />
+            <em>{es ? "posgrado" : "grad school"}</em>
+            <span>.</span>
+          </h1>
+          <p>
+            {es
+              ? "Un blog personal sobre ciencias de la computación, investigación y la vida de estudiante de maestría en el CICESE."
+              : "A personal blog about computer science, research, and life as a master’s student at CICESE."}
+          </p>
+        </div>
+        <Coast />
+      </section>
+      <section>
+        <div class="section-bar flex items-center justify-between">
+          <h2>{es ? "Textos recientes" : "Recent writing"}</h2>
+          <a href={base + "archive/"}>
+            {es ? "Ver archivo" : "View archive"} <span>→</span>
+          </a>
+        </div>
+        <List list={list.slice(0, 5)} lang={lang} />
+      </section>
+    </>
+  ) : path === "about" ? (
+    <section class="about">
+      <h1>
+        {title}
+        <span>.</span>
+      </h1>
+      <div class="prose">
+        {es ? (
+          <>
+            <p>
+              Estudio la maestría en Ciencias de la Computación en el CICESE, en
+              Ensenada, Baja California.
+            </p>
+            <p>
+              Este blog es mi cuaderno de posgrado. Aquí hay espacio para un
+              algoritmo, una pregunta que surgió en clase o cualquier otra cosa
+              que despierte mi curiosidad.
+            </p>
+          </>
+        ) : (
+          <>
+            <p>
+              I’m a computer science master’s student at CICESE in Ensenada,
+              Baja California.
+            </p>
+            <p>
+              This blog is my graduate notebook. There’s room here for an
+              algorithm, a question that came up in class, or anything else that
+              catches my interest.
+            </p>
+          </>
+        )}
+        <a href={base + "archive/"}>
+          {es ? "Explorar el archivo" : "Browse the archive"} →
+        </a>
+      </div>
+    </section>
+  ) : (
+    <section class="archive">
+      <h1>
+        {title}
+        <span>.</span>
+      </h1>
+      <div class="tags">
+        {topic ? (
+          <a href={base + "archive/"}>← {es ? "Archivo" : "Archive"}</a>
+        ) : (
+          [...new Set(list.flatMap((p) => p.data.tags))].map((t) => (
+            <a href={base + "topics/" + t + "/"}>#{t}</a>
+          ))
+        )}
+      </div>
+      {[...new Set(list.map(year))].map((y) => (
+        <>
+          <h2>{y}</h2>
+          <List list={list.filter((p) => year(p) === y)} lang={lang} />
+        </>
+      ))}
+    </section>
+  )}
+  {path !== "about" && !list.length && (
+    <p class="py-10">
+      {es
+        ? "El primer artículo llegará pronto."
+        : "The first essay is coming soon."}
+    </p>
+  )}
+</Layout>

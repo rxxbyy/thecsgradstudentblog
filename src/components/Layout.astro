@@ -1,0 +1,207 @@
+---
+import "../styles/site.css";
+import { home, type Lang } from "../lib/posts";
+interface Props {
+  lang: Lang;
+  title?: string;
+  alt?: string;
+  active?: string;
+}
+const { lang, title, alt, active = "" } = Astro.props;
+const es = lang === "es",
+  other = es ? "en" : "es",
+  base = home(lang);
+const name = "The CS Grad Student";
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>{title?title+' — '+name:name}</title>
+    <link rel="icon" href={home("en") + "mark.svg"} />
+    <link rel="alternate" type="application/rss+xml" href={base + "rss.xml"} />
+    <script is:inline>
+      const root = document.documentElement;
+      root.classList.add("js");
+      try {
+        for (const key of ["theme", "size"])
+          root.dataset[key] = localStorage.getItem(key) || "";
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      {es ? "Saltar al contenido" : "Skip to content"}
+    </a>
+    <header>
+      <div class="wrap flex items-center justify-between flex-wrap">
+        <a class="brand flex items-center" href={base}>
+          <img src={home("en") + "mark.svg"} width="38" height="38" alt="" />
+          {name}
+        </a>
+        <nav class="flex items-center" aria-label={es ? "Principal" : "Main"}>
+          {[
+            ["", es ? "Inicio" : "Home"],
+            ["archive", es ? "Archivo" : "Archive"],
+            ["about", es ? "Acerca de" : "About"],
+          ].map(([path, text]) => (
+            <a
+              href={base + (path ? path + "/" : "")}
+              aria-current={active === path ? "page" : undefined}
+            >
+              {text}
+            </a>
+          ))}
+        </nav>
+        <div class="tools flex items-center">
+          <details>
+            <summary aria-label={es ? "Idioma" : "Language"}>
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10" />
+                <ellipse cx="12" cy="12" rx="4.5" ry="10" />
+                <path d="M2 12h20" />
+              </svg>
+              {lang.toUpperCase()}
+              <svg class="caret" viewBox="0 0 16 16">
+                <path d="m3 6 5 5 5-5" />
+              </svg>
+            </summary>
+            <div class="menu">
+              {(["en", "es"] as const).map((l) => (
+                <a
+                  lang={l}
+                  data-lang={l}
+                  href={
+                    l === lang && active !== "404"
+                      ? Astro.url.pathname
+                      : alt || home(l)
+                  }
+                >
+                  {l === "es" ? "Español" : "English"} {l === lang ? "✓" : ""}
+                </a>
+              ))}
+            </div>
+          </details>
+          <details class="enhance">
+            <summary aria-label={es ? "Tema" : "Theme"}>
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="5" />
+                <path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2" />
+              </svg>
+            </summary>
+            <div class="menu">
+              {["system", "light", "dark"].map((t, i) => (
+                <button data-theme={t}>
+                  {
+                    (es
+                      ? ["Sistema", "Claro", "Oscuro"]
+                      : ["System", "Light", "Dark"])[i]
+                  }
+                </button>
+              ))}
+            </div>
+          </details>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="main">
+      {alt && (
+        <a hidden id="suggest" data-lang={other} lang={other} href={alt}>
+          {es ? "Read in English" : "Leer en español"} →
+        </a>
+      )}
+      <slot />
+    </main>
+    <footer class="wrap flex items-center justify-between">
+      <span>
+        © {new Date().getFullYear()} {name}
+      </span>
+      <div class="flex gap-5">
+        <a href={base + "archive/"}>{es ? "Archivo" : "Archive"}</a>
+        <a href={base + "rss.xml"}>RSS ↗</a>
+      </div>
+    </footer>
+    <script>
+      const html = document.documentElement;
+      const get = (k: string) => {
+        try {
+          return localStorage.getItem(k);
+        } catch {
+          return null;
+        }
+      };
+      function save(k: string, v: string) {
+        try {
+          localStorage.setItem(k, v);
+        } catch {}
+      }
+      const preferred =
+        get("lang") ||
+        navigator.languages.find((l) => /^(en|es)\b/i.test(l))?.slice(0, 2);
+      const suggestion = document.querySelector<HTMLElement>("#suggest");
+      if (suggestion && suggestion.dataset.lang === preferred)
+        suggestion.hidden = false;
+      document
+        .querySelectorAll<HTMLElement>("[data-lang]")
+        .forEach((a) => (a.onclick = () => save("lang", a.dataset.lang!)));
+      const menus = document.querySelectorAll<HTMLDetailsElement>(
+        "header details,.reader details",
+      );
+      function close(except?: EventTarget | null) {
+        menus.forEach((m) => {
+          if (!m.contains(except as Node)) m.open = false;
+        });
+      }
+      document.addEventListener("click", (e) => close(e.target));
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          document
+            .querySelector("details[open] summary")
+            ?.closest("details")
+            ?.querySelector("summary")
+            ?.focus();
+          close();
+        }
+      });
+      for (const key of ["theme", "size"]) {
+        const buttons = document.querySelectorAll<HTMLButtonElement>(
+          "button[data-" + key + "]",
+        );
+        function sync() {
+          buttons.forEach((b) =>
+            b.setAttribute(
+              "aria-pressed",
+              String(
+                (html.dataset[key] ||
+                  (key === "theme" ? "system" : "medium")) === b.dataset[key],
+              ),
+            ),
+          );
+        }
+        buttons.forEach(
+          (b) =>
+            (b.onclick = () => {
+              const anchor = [...document.querySelectorAll(".prose > *")].find(
+                (p) => p.getBoundingClientRect().bottom > 80,
+              );
+              const top = anchor?.getBoundingClientRect().top || 0;
+              const value = b.dataset[key]!;
+              html.dataset[key] = value;
+              save(key, value);
+              sync();
+              if (anchor)
+                window.scrollBy(0, anchor.getBoundingClientRect().top - top);
+              b.closest("details")?.querySelector("summary")?.focus();
+              close();
+            }),
+        );
+        sync();
+      }
+    </script>
+  </body>
+</html>
