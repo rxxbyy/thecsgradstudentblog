@@ -70,38 +70,50 @@ const year = (p: (typeof list)[number]) => p.data.date.getUTCFullYear();
         {es ? (
           <>
             <p>
-              Estudio Ciencias de la Computación en el Centro de Investigación
+              Hola, bienvenido a mi blog en la World Wide Web :).
+
+              Estudio una Maestría en Ciencias de la Computación en el Centro de Investigación
               Científica y de Educación Superior de Ensenada (CICESE), en Baja
               California.
             </p>
             <p>
-              Uso este blog para volver a los pasos de una demostración que me
-              costaron trabajo, probar ideas con código y escribir sobre la vida
-              en la maestría. De vez en cuando me saldré del tema.
+              Uso este espacio en internet para escribir sobre ideas, demostraciones, noticias,
+              datos curiosos y mi vida durante mi etapa académica como estudiante de un posgrado
+              en un área de estudio que se ha visto tan impactada por la emergencia de la IA moderna.
             </p>
             <p>
-              Para cambiar de idioma, abre el menú de la parte superior. Si hay
-              una traducción, se abrirá el mismo texto.
+              Mi primer idioma es el Español, aunque trataré de escribir tanto coloquial como académicamente
+              en Inglés a lo largo de mis publicaciones.
             </p>
           </>
         ) : (
           <>
             <p>
-              I study computer science at the Centro de Investigación Científica
-              y de Educación Superior de Ensenada (CICESE) in Baja California,
-              Mexico.
+              Hello, welcome to my blog on the World Wide Web :),
+
+              I study a Master's degree at the Center of Scientific Studies and Higher Education of
+              Ensenada (CICESE), at Baja California.
             </p>
             <p>
-              I use this blog to work through proofs I find difficult, try out
-              ideas in code, and write about life in a master’s program. Expect
-              the occasional detour outside computer science.
+              I use this place of the internet to write about ideas, proofs, news, fun facts and my life
+              during my academic arc as a grad student over an study area that has been impacted by
+              the modern AI emergency.
             </p>
             <p>
-              I write in English and Spanish. The language menu takes you to the
-              same essay whenever a translation is available.
+              My native language is Spanish, though I'll try my best to write both colloquial and academic english
+              throughout my posts.
             </p>
           </>
         )}
+        <div
+          class="flex flex-wrap gap-x-6 text-base"
+          role="group"
+          aria-label={es ? "Redes sociales" : "Social profiles"}
+        >
+          <a class="inline-flex items-center min-h-11" rel="me" href="https://www.instagram.com/mangolito.21/">Instagram</a>
+          <a class="inline-flex items-center min-h-11" rel="me" href="https://www.linkedin.com/in/manuel21/">LinkedIn</a>
+          <a class="inline-flex items-center min-h-11" rel="me" href="https://github.com/rxxbyy">GitHub</a>
+        </div>
         <a href={base + "posts/"}>
           {es ? "Ver publicaciones" : "Browse posts"} →
         </a>

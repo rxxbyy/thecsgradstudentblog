@@ -113,3 +113,26 @@ test("old archive bookmarks open the posts index", async ({ page }) => {
     await expect(page.locator(".entry").first()).toBeVisible();
   }
 });
+
+test("welcome posts link to local About pages with social profiles", async ({
+  page,
+}) => {
+  for (const [base, slug] of [
+    ["/", "welcome"],
+    ["/es/", "bienvenida"],
+  ]) {
+    await page.goto(base + "posts/" + slug + "/");
+    await page.locator(".prose a").first().click();
+    await expect(page).toHaveURL(new URL(base + "about/", page.url()).href);
+    for (const [name, url] of [
+      ["Instagram", "https://www.instagram.com/mangolito.21/"],
+      ["LinkedIn", "https://www.linkedin.com/in/manuel21/"],
+      ["GitHub", "https://github.com/rxxbyy"],
+    ]) {
+      await expect(page.getByRole("link", { name })).toHaveAttribute(
+        "href",
+        url,
+      );
+    }
+  }
+});

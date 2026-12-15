@@ -10,7 +10,11 @@ export const collections = {
       lang: z.enum(["en", "es"]),
       path: key,
       title: z.string().min(1),
-      summary: z.string().min(1),
+      summary: z
+        .string()
+        .trim()
+        .nullish()
+        .transform((value) => value || undefined),
       date: z.coerce.date(),
       updated: z.coerce.date().optional(),
       tags: z.array(key).min(1),

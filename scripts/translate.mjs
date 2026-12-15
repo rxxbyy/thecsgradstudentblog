@@ -55,7 +55,7 @@ async function draft(text) {
   return translated;
 }
 data.title = await draft(data.title);
-data.summary = await draft(data.summary);
+if (data.summary?.trim()) data.summary = await draft(data.summary);
 for (const node of segments) node.value = await draft(node.value);
 const markdown = parser.stringify(tree);
 if (structure(parser.parse(markdown)) !== original)

@@ -2,17 +2,17 @@
 pair: welcome
 lang: en
 path: welcome
-title: Why I’m keeping a notebook
-summary: A paper can spend half a page on one assumption and leave the next to the reader.
+title: Why this blog exists
+summary:
 date: 2026-12-14
-tags: [cicese]
+tags: [welcome]
 status: published
 ---
 
-I want a place to write down the step the authors skipped.
+The purpose of this blog is to have a place for any kind of ideas from
+computer science that I think deserve attention, even in this new era of AI.
 
-Take the claim that breadth-first search finds the shortest path through a graph. I can follow the proof and still miss where it matters that every edge costs the same.
+I will not be using AI to write any of my blog posts (besides the help of misspelling since English is my second language).
 
-So I draw three towns. There’s a direct bus from A to C that takes an hour. Going through B takes two ten-minute rides. A breadth-first search finds the direct bus first. It counts rides. I’m counting minutes.
-
-That little map is the sort of thing I want to keep here while I work on my master’s at CICESE. If I forget why the assumption matters, I can draw the three towns again.
+I hope you share the same interest for computer science as me, you're invited to connect with me at any
+moment through my socials at the [about page](../../about/).

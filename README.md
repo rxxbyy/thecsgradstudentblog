@@ -9,7 +9,7 @@ Use the Node version in `.node-version`. Run `npm ci` and `npm run dev`. The pre
 ## Publishing an essay
 
 1. Work privately in the ignored `drafts/` directory. Everything committed to this repository, including examples and previous revisions, is public.
-2. Copy the structure of `src/posts/welcome.md`. Give each essay a stable `pair` ID and a lowercase `path` per edition. Use hyphens in place of spaces. Both editions share a pair and tag IDs. Choose `en` or `es`, a title, a short summary, at least one tag and a YYYY-MM-DD publication date. The date sorts posts and does not schedule them.
+2. Copy the structure of `src/posts/welcome.md`. Give each essay a stable `pair` ID and a lowercase `path` per edition. Use hyphens in place of spaces. Both editions share a pair and tag IDs. Choose `en` or `es`, a title, an optional short summary, at least one tag and a YYYY-MM-DD publication date. The date sorts posts and does not schedule them.
 3. Optional fields include `updated` and `minutes` (override the approximate 220 prose words/minute). Use second-level headings for sections. Three or more generate an outline. Use fenced code with language names, dollar signs for math, descriptive alt text and relative Markdown images alongside the post. Astro processes local images at build time.
 4. Move reviewed files into `src/posts/` and set `status: published`. Only published articles go into production. An absent translation falls back to the original in the other posts index. Topic IDs are shared. The Markdown body, including references and internal links, belongs to each edition.
 5. Run the checks below. A push to main publishes via GitHub Actions. Revert a faulty commit and push to roll back.

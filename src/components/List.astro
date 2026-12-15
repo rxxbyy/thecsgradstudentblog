@@ -13,7 +13,7 @@ const es = lang === "es";
   <a class="entry" href={url(p)} lang={p.data.lang}>
     <div>
       <Heading>{p.data.title}</Heading>
-      <p>{p.data.summary}</p>
+      {p.data.summary && <p>{p.data.summary}</p>}
     </div>
     <div class="meta" lang={lang}>
       <time datetime={p.data.date.toISOString()}>
