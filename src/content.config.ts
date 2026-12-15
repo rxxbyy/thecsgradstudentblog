@@ -17,7 +17,6 @@ export const collections = {
       minutes: z.number().int().positive().optional(),
       status: z.enum(["published", "example", "draft"]),
       sourceHash: z.string().optional(),
-      art: z.enum(["graph", "books", "terminal"]).default("books"),
     }),
   }),
 };

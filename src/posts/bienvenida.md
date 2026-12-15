@@ -6,7 +6,6 @@ title: Por qué llevo un cuaderno
 summary: Un artículo puede dedicarle media página a un supuesto y dar por hecho el siguiente.
 date: 2026-12-14
 tags: [cicese]
-art: books
 status: published
 ---
 

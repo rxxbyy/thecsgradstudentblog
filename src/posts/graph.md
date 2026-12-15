@@ -4,7 +4,6 @@ summary: How a few lines of Python separate a graph into layers.
 lang: en
 pair: graph
 path: graph
-art: graph
 date: 2026-12-10
 tags: [algorithms]
 status: example

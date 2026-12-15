@@ -1,76 +1,18 @@
 ---
-import { Image } from "astro:assets";
-import books from "../assets/books.png";
 import { type Post, type Lang, url, minutes, date } from "../lib/posts";
 interface Props {
   list: Post[];
+  heading?: "h2" | "h3";
   lang: Lang;
 }
-const { list, lang } = Astro.props;
+const { list, lang, heading: Heading = "h3" } = Astro.props;
 const es = lang === "es";
 ---
 
 {list.map((p) => (
   <a class="entry" href={url(p)} lang={p.data.lang}>
-    {p.data.art === "books" ? (
-      <Image
-        class="sketch"
-        src={books}
-        alt=""
-        width={300}
-        format="webp"
-        quality={88}
-      />
-    ) : (
-      <svg
-        class="sketch"
-        viewBox="0 0 120 84"
-        aria-hidden="true"
-        stroke="currentColor"
-        stroke-linejoin="round"
-        stroke-linecap="round"
-        stroke-width="1.65"
-        fill="var(--paper)"
-      >
-        {p.data.art === "graph" ? (
-          <>
-            <path
-              d="M12 41 42 12 76 23 107 45 73 72 37 65Z M12 41 56 42 42 12M37 65 56 42 76 23 73 72 56 42 107 45M42 12 37 65"
-              fill="none"
-            />
-            {[
-              [12, 41],
-              [42, 12],
-              [76, 23],
-              [107, 45],
-              [73, 72],
-              [37, 65],
-              [56, 42],
-            ].map(([x, y], i) => (
-              <circle
-                cx={x}
-                cy={y}
-                r={i === 6 ? 8 : 5.5}
-                fill={i === 6 || i === 2 ? "var(--accent)" : "var(--paper)"}
-              />
-            ))}
-          </>
-        ) : (
-          <>
-            <path d="M25 55 18 12 92 6 99 49 111 64 36 76 25 55Z" />
-            <path d="M25 55 99 49M25 18 87 13 92 43 30 49Z M33 59l61 -6 6 8 -60 8z" />
-            <path
-              d="m37 25 9 5 -7 6m12 0 12 -1"
-              stroke="var(--accent)"
-              stroke-width="3"
-            />
-            <path d="m39 62 54 -6m-50 9 53 -6" />
-          </>
-        )}
-      </svg>
-    )}
     <div>
-      <h3>{p.data.title}</h3>
+      <Heading>{p.data.title}</Heading>
       <p>{p.data.summary}</p>
     </div>
     <div class="meta" lang={lang}>

@@ -6,7 +6,8 @@ for (const width of [320, 390, 768, 1440]) {
     for (const path of [
       "/",
       "/es/",
-      "/archive/",
+      "/posts/",
+      "/es/posts/",
       "/es/about/",
       "/posts/welcome/",
       "/es/posts/grafo/",
@@ -73,7 +74,7 @@ test("core content without scripts", async ({ browser }) => {
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
 });
 
-test("upright masthead and one language menu per edition", async ({ page }) => {
+test("minimal layout and one language menu per edition", async ({ page }) => {
   for (const path of [
     "/",
     "/es/",
@@ -82,7 +83,7 @@ test("upright masthead and one language menu per edition", async ({ page }) => {
   ]) {
     await page.goto(path);
     await expect(
-      page.locator(".brand img,.brand svg,#suggest,.byline a"),
+      page.locator(".brand,.hero,main img,.entry svg,#suggest,.byline a"),
     ).toHaveCount(0);
     await expect(page.locator("header a[lang=es]")).toHaveCount(1);
     expect(
@@ -94,9 +95,21 @@ test("upright masthead and one language menu per edition", async ({ page }) => {
             .map((el) => el.tagName),
         ),
     ).toEqual([]);
-    for (const img of await page.locator("main img").all()) {
-      await img.scrollIntoViewIfNeeded();
-      await img.evaluate((el) => (el as HTMLImageElement).decode());
-    }
+    await expect(page.locator("footer")).toContainText(
+      "© 2026 thecsgradstudent",
+    );
+    const es = path.startsWith("/es/");
+    await expect(
+      page
+        .getByRole("navigation")
+        .getByRole("link", { name: es ? "Publicaciones" : "Posts" }),
+    ).toHaveAttribute("href", es ? "/es/posts/" : "/posts/");
+  }
+});
+test("old archive bookmarks open the posts index", async ({ page }) => {
+  for (const base of ["/", "/es/"]) {
+    await page.goto(base + "archive/");
+    await expect(page).toHaveURL(new URL(base + "posts/", page.url()).href);
+    await expect(page.locator(".entry").first()).toBeVisible();
   }
 });

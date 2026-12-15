@@ -4,7 +4,6 @@ summary: Cómo separar un grafo en niveles con unas líneas de Python.
 lang: es
 pair: graph
 path: grafo
-art: graph
 date: 2026-12-10
 tags: [algorithms]
 status: example

@@ -22,7 +22,6 @@ const name = "The CS Grad Student";
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <title>{title?title+' — '+name:name}</title>
-    <link rel="icon" href={home("en") + "mark.svg"} />
     <link rel="alternate" type="application/rss+xml" href={base + "rss.xml"} />
     <script is:inline>
       const root = document.documentElement;
@@ -39,13 +38,10 @@ const name = "The CS Grad Student";
     </a>
     <header>
       <div class="wrap flex items-center justify-between flex-wrap">
-        <a class="brand" href={base} lang="en">
-          The <span>CS</span> Grad Student
-        </a>
         <nav class="flex items-center" aria-label={es ? "Principal" : "Main"}>
           {[
             ["", es ? "Inicio" : "Home"],
-            ["archive", es ? "Archivo" : "Archive"],
+            ["posts", es ? "Publicaciones" : "Posts"],
             ["about", es ? "Acerca de" : "About"],
           ].map(([path, text]) => (
             <a
@@ -110,13 +106,8 @@ const name = "The CS Grad Student";
       <slot />
     </main>
     <footer class="wrap flex items-center justify-between">
-      <span>
-        © {new Date().getFullYear()} {name}
-      </span>
+      <span>© 2026 thecsgradstudent</span>
       <div class="flex gap-5">
-        {active === "article" && (
-          <a href={base + "archive/"}>{es ? "Archivo" : "Archive"}</a>
-        )}
         <a href={base + "rss.xml"}>RSS ↗</a>
       </div>
     </footer>

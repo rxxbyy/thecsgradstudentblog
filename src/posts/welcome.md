@@ -6,7 +6,6 @@ title: Why I’m keeping a notebook
 summary: A paper can spend half a page on one assumption and leave the next to the reader.
 date: 2026-12-14
 tags: [cicese]
-art: books
 status: published
 ---
 

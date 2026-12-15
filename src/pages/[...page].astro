@@ -1,6 +1,5 @@
 ---
 import Layout from "../components/Layout.astro";
-import Plate from "../components/Plate.astro";
 import List from "../components/List.astro";
 import { languages, posts, edition, home, type Lang } from "../lib/posts";
 export async function getStaticPaths() {
@@ -8,7 +7,7 @@ export async function getStaticPaths() {
   return languages.flatMap((lang) =>
     [
       "",
-      "archive",
+      "posts",
       "about",
       ...new Set(list.flatMap((p) => p.data.tags.map((t) => "topics/" + t))),
     ].map((path) => ({
@@ -31,10 +30,10 @@ const es = lang === "es",
 const topic = path.split("/")[1];
 const title =
   topic ||
-  (path === "archive"
+  (path === "posts"
     ? es
-      ? "Archivo"
-      : "Archive"
+      ? "Publicaciones"
+      : "Posts"
     : path === "about"
       ? es
         ? "Acerca de"
@@ -53,34 +52,17 @@ const year = (p: (typeof list)[number]) => p.data.date.getUTCFullYear();
   active={path}
 >
   {!path ? (
-    <>
-      <section class="hero">
-        <div>
-          <h1>
-            {es ? "Notas desde" : "Notes from"}
-            <br />
-            <span>Ensenada</span>
-          </h1>
-          <p>
-            {es
-              ? "Estudio la maestría en Ciencias de la Computación en el CICESE. Aquí me detengo en las partes de los artículos que más me cuestan."
-              : "I’m doing a master’s in computer science at CICESE. Here I work through the parts of papers that slow me down."}
-          </p>
-        </div>
-        <Plate />
-      </section>
-      <section>
-        <div class="section-bar flex items-center justify-between">
-          <h2>{es ? "Textos recientes" : "Recent writing"}</h2>
-          {list.length > 5 && (
-            <a href={base + "archive/"}>
-              {es ? "Ver archivo" : "View archive"} <span>→</span>
-            </a>
-          )}
-        </div>
-        <List list={list.slice(0, 5)} lang={lang} />
-      </section>
-    </>
+    <section class="recent">
+      <div class="section-bar flex items-center justify-between">
+        <h1>{es ? "Publicaciones recientes" : "Recent posts"}</h1>
+        {list.length > 5 && (
+          <a href={base + "posts/"}>
+            {es ? "Ver todas" : "All posts"} <span>→</span>
+          </a>
+        )}
+      </div>
+      <List heading="h2" list={list.slice(0, 5)} lang={lang} />
+    </section>
   ) : path === "about" ? (
     <section class="about">
       <h1>{title}</h1>
@@ -120,17 +102,17 @@ const year = (p: (typeof list)[number]) => p.data.date.getUTCFullYear();
             </p>
           </>
         )}
-        <a href={base + "archive/"}>
-          {es ? "Explorar el archivo" : "Browse the archive"} →
+        <a href={base + "posts/"}>
+          {es ? "Ver publicaciones" : "Browse posts"} →
         </a>
       </div>
     </section>
   ) : (
-    <section class="archive">
+    <section class="posts">
       <h1>{title}</h1>
       <div class="tags">
         {topic ? (
-          <a href={base + "archive/"}>← {es ? "Archivo" : "Archive"}</a>
+          <a href={base + "posts/"}>← {es ? "Publicaciones" : "Posts"}</a>
         ) : (
           [...new Set(list.flatMap((p) => p.data.tags))].map((t) => (
             <a href={base + "topics/" + t + "/"}>#{t}</a>
