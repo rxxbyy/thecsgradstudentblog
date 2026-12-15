@@ -19,7 +19,7 @@ for (const width of [320, 390, 768, 1440]) {
       ).toBeLessThanOrEqual(width);
       if (width === 390) {
         const { violations } = await new AxeBuilder({ page })
-          .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+          .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
           .analyze();
         expect(
           violations.map((v) => [path, v.id, v.nodes.map((n) => n.target)]),
