@@ -14,7 +14,7 @@ export async function GET({
   return rss({
     site: new URL(home(lang), site),
     title: "The CS Grad Student",
-    description: lang === "es" ? "Notas de posgrado" : "Notes from grad school",
+    description: lang === "es" ? "Notas desde Ensenada" : "Notes from Ensenada",
     items: (await posts())
       .filter((p) => p.data.lang === lang)
       .map((p) => ({

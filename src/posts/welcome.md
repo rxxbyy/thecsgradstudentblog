@@ -2,20 +2,18 @@
 pair: welcome
 lang: en
 path: welcome
-title: Why I’m starting this blog
-summary: A place for the questions that follow me out of the classroom.
+title: Why I’m keeping a notebook
+summary: A paper can spend half a page on one assumption and leave the next to the reader.
 date: 2026-12-14
 tags: [cicese]
 art: books
 status: published
 ---
 
-I’m working on a master’s in computer science at CICESE. I wanted a place to write about the things that catch my attention along the way, so I started this blog.
+I want a place to write down the step the authors skipped.
 
-Some questions fit neatly into a course or a research project. Others stick around after class. What makes a particular algorithm feel intuitive? Why does a paper spend half a page on one assumption and leave another one to the reader?
+Take the claim that breadth-first search finds the shortest path through a graph. I can follow the proof and still miss where it matters that every edge costs the same.
 
-Those are the kinds of questions I want to give a little more time here. Sometimes that might mean working through a small example in code. Other times it might mean writing down what I still don’t understand.
+So I draw three towns. There’s a direct bus from A to C that takes an hour. Going through B takes two ten-minute rides. A breadth-first search finds the direct bus first. It counts rides. I’m counting minutes.
 
-I’m leaving the subject open. If something outside computer science catches my interest, it belongs here too.
-
-Welcome to my notebook.
+That little map is the sort of thing I want to keep here while I work on my master’s at CICESE. If I forget why the assumption matters, I can draw the three towns again.

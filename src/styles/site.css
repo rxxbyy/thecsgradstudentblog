@@ -1,35 +1,33 @@
 @import "tailwindcss";
 @import "@fontsource-variable/source-serif-4";
-@import "@fontsource-variable/source-serif-4/wght-italic.css";
 @import "@fontsource-variable/dm-sans";
 
 :root {
   color-scheme: light;
-  --paper: #faf8f2;
-  --ink: #24231f;
-  --muted: #605f58;
-  --line: #d8d5ca;
-  --clay: #e0754f;
-  --accent: #a93d1e;
+  --paper: #faf7f1;
+  --ink: #251f21;
+  --muted: #60565a;
+  --line: #d9d0c8;
+  --accent: #7c2039;
   --serif: "Source Serif 4 Variable", Georgia, serif;
   --reading: 1.225rem;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #201f1c;
-  --ink: #f5f1e6;
-  --muted: #c7c3b9;
-  --line: #484742;
-  --accent: #ff9976;
+  --paper: #211b1e;
+  --ink: #faf7f1;
+  --muted: #d2c5c6;
+  --line: #514346;
+  --accent: #f4a7b9;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --paper: #201f1c;
-    --ink: #f5f1e6;
-    --muted: #c7c3b9;
-    --line: #484742;
-    --accent: #ff9976;
+    --paper: #211b1e;
+    --ink: #faf7f1;
+    --muted: #d2c5c6;
+    --line: #514346;
+    --accent: #f4a7b9;
   }
 }
 :root[data-size="small"] {
@@ -49,7 +47,7 @@ body {
   flex-direction: column;
 }
 ::selection {
-  background: #f2ad89;
+  background: #efc5cf;
   color: #171714;
 }
 :focus-visible {
@@ -109,9 +107,8 @@ header .wrap {
   gap: 2rem;
 }
 .brand {
-  font: 550 1.53rem/1.1 var(--serif);
-  letter-spacing: -0.055em;
-  gap: 10px;
+  font: 600 1.7rem/1.1 var(--serif);
+  letter-spacing: -0.045em;
   margin-right: auto;
 }
 nav {
@@ -123,7 +120,7 @@ nav a {
 nav a[aria-current]:after {
   content: "";
   height: 2px;
-  background: var(--clay);
+  background: var(--accent);
   position: absolute;
   bottom: 1px;
   width: 100%;
@@ -170,15 +167,10 @@ details {
   width: 100%;
   padding-inline: 0.8rem;
 }
-#suggest:not([hidden]) {
-  display: block;
-  text-align: right;
-  margin-top: 1rem;
-  color: var(--accent);
-}
+
 .hero {
   display: grid;
-  grid-template-columns: 46% 54%;
+  grid-template-columns: 51% 49%;
   align-items: center;
   padding: clamp(48px, 5.2vw, 80px) 0 clamp(54px, 5.6vw, 86px);
 }
@@ -191,17 +183,37 @@ h4 {
   line-height: 1.12;
 }
 h1 {
-  font-size: clamp(3rem, 5.75vw, 5.15rem);
+  font-size: clamp(3rem, 6.1vw, 5.4rem);
   letter-spacing: -0.061em;
   line-height: 1.01;
-  font-weight: 450;
+  font-weight: 440;
 }
 h1 span,
 .section-bar span {
-  color: var(--clay);
+  color: var(--accent);
 }
-.hero em {
-  font-weight: 410;
+.brand span {
+  letter-spacing: -0.07em;
+  color: var(--accent);
+}
+body {
+  font-synthesis: none;
+}
+em,
+i,
+cite,
+dfn,
+address,
+.prose pre span {
+  font-style: normal !important;
+}
+.prose em {
+  font-weight: 600;
+}
+.hero p {
+  text-wrap: pretty;
+}
+.hero h1 {
   letter-spacing: -0.056em;
 }
 .hero p,
@@ -213,9 +225,9 @@ h1 span,
   line-height: 1.55;
   letter-spacing: -0.016em;
 }
-.coast {
-  width: 103%;
-  color: var(--ink);
+.plate {
+  width: 90%;
+  justify-self: center;
 }
 .section-bar {
   padding-bottom: 1.15rem;
@@ -241,7 +253,7 @@ h2 {
   border-top: 1px solid var(--line);
 }
 .sketch {
-  width: 112px;
+  width: 106px;
   margin: auto;
 }
 .entry h3 {
@@ -291,7 +303,6 @@ aside h2 {
   margin: 1.5rem 0;
 }
 .tags a,
-.byline a,
 .outline a,
 .prose a,
 .about > a {
@@ -392,9 +403,8 @@ article h1 {
   padding: 0.1em 0.2em;
 }
 .prose blockquote {
-  border-left: 3px solid var(--clay);
+  border-left: 3px solid var(--accent);
   padding-left: 1em;
-  font-style: italic;
 }
 .prose img {
   margin: auto;
@@ -402,7 +412,7 @@ article h1 {
 .footnotes {
   font-size: 0.85em;
 }
-.focused :is(header, footer, aside, .tags, #suggest) {
+.focused :is(header, footer, aside, .tags) {
   display: none !important;
 }
 .focused article {
@@ -439,12 +449,10 @@ html:not(.js) .enhance,
     padding-top: 0.7rem;
   }
   .brand {
-    font-size: clamp(1rem, 4.7vw, 1.35rem);
+    font-size: clamp(1.1rem, 5.2vw, 1.5rem);
     gap: 5px;
   }
-  .brand img {
-    width: 1.65rem;
-  }
+
   nav {
     order: 3;
     justify-content: center;
@@ -476,10 +484,10 @@ html:not(.js) .enhance,
     margin-top: 1rem;
     font-size: 1.06rem;
   }
-  .coast {
-    margin: 1.1rem auto 0;
-    width: 100%;
-    max-width: 440px;
+  .plate {
+    margin: 1.8rem auto 0;
+    width: 80%;
+    max-width: 360px;
   }
   h2 {
     font-size: 1.65rem;
@@ -535,8 +543,7 @@ html:not(.js) .enhance,
   .reader,
   .outline,
   aside,
-  .tags,
-  #suggest {
+  .tags {
     display: none !important;
   }
   body {

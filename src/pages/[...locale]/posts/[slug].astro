@@ -54,12 +54,7 @@ const related = all
       {date(published, lang)}{" "}
       {updated &&
         (es ? " · Actualizado " : " · Updated ") + date(updated, lang)}{" "}
-      · {es ? "Unos" : "About"} {minutes(post)} min
-      {alternate && (
-        <a data-lang={alternate.data.lang} href={url(alternate)}>
-          {es ? "English" : "Español"} ↗
-        </a>
-      )}
+      · {minutes(post)} {es ? "min de lectura" : "min read"}
     </div>
     <div class="reader enhance flex items-center gap-5">
       <details>

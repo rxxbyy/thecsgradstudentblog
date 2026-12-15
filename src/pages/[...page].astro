@@ -1,6 +1,6 @@
 ---
 import Layout from "../components/Layout.astro";
-import Coast from "../components/Coast.astro";
+import Plate from "../components/Plate.astro";
 import List from "../components/List.astro";
 import { languages, posts, edition, home, type Lang } from "../lib/posts";
 export async function getStaticPaths() {
@@ -57,58 +57,66 @@ const year = (p: (typeof list)[number]) => p.data.date.getUTCFullYear();
       <section class="hero">
         <div>
           <h1>
-            {es ? "Notas de" : "Notes from"}
+            {es ? "Notas desde" : "Notes from"}
             <br />
-            <em>{es ? "posgrado" : "grad school"}</em>
-            <span>.</span>
+            <span>Ensenada</span>
           </h1>
           <p>
             {es
-              ? "Un blog personal sobre ciencias de la computación, investigación y la vida de estudiante de maestría en el CICESE."
-              : "A personal blog about computer science, research, and life as a master’s student at CICESE."}
+              ? "Estudio la maestría en Ciencias de la Computación en el CICESE. Aquí me detengo en las partes de los artículos que más me cuestan."
+              : "I’m doing a master’s in computer science at CICESE. Here I work through the parts of papers that slow me down."}
           </p>
         </div>
-        <Coast />
+        <Plate />
       </section>
       <section>
         <div class="section-bar flex items-center justify-between">
           <h2>{es ? "Textos recientes" : "Recent writing"}</h2>
-          <a href={base + "archive/"}>
-            {es ? "Ver archivo" : "View archive"} <span>→</span>
-          </a>
+          {list.length > 5 && (
+            <a href={base + "archive/"}>
+              {es ? "Ver archivo" : "View archive"} <span>→</span>
+            </a>
+          )}
         </div>
         <List list={list.slice(0, 5)} lang={lang} />
       </section>
     </>
   ) : path === "about" ? (
     <section class="about">
-      <h1>
-        {title}
-        <span>.</span>
-      </h1>
+      <h1>{title}</h1>
       <div class="prose">
         {es ? (
           <>
             <p>
-              Estudio la maestría en Ciencias de la Computación en el CICESE, en
-              Ensenada, Baja California.
+              Estudio Ciencias de la Computación en el Centro de Investigación
+              Científica y de Educación Superior de Ensenada (CICESE), en Baja
+              California.
             </p>
             <p>
-              Este blog es mi cuaderno de posgrado. Aquí hay espacio para un
-              algoritmo, una pregunta que surgió en clase o cualquier otra cosa
-              que despierte mi curiosidad.
+              Uso este blog para volver a los pasos de una demostración que me
+              costaron trabajo, probar ideas con código y escribir sobre la vida
+              en la maestría. De vez en cuando me saldré del tema.
+            </p>
+            <p>
+              Para cambiar de idioma, abre el menú de la parte superior. Si hay
+              una traducción, se abrirá el mismo texto.
             </p>
           </>
         ) : (
           <>
             <p>
-              I’m a computer science master’s student at CICESE in Ensenada,
-              Baja California.
+              I study computer science at the Centro de Investigación Científica
+              y de Educación Superior de Ensenada (CICESE) in Baja California,
+              Mexico.
             </p>
             <p>
-              This blog is my graduate notebook. There’s room here for an
-              algorithm, a question that came up in class, or anything else that
-              catches my interest.
+              I use this blog to work through proofs I find difficult, try out
+              ideas in code, and write about life in a master’s program. Expect
+              the occasional detour outside computer science.
+            </p>
+            <p>
+              I write in English and Spanish. The language menu takes you to the
+              same essay whenever a translation is available.
             </p>
           </>
         )}
@@ -119,10 +127,7 @@ const year = (p: (typeof list)[number]) => p.data.date.getUTCFullYear();
     </section>
   ) : (
     <section class="archive">
-      <h1>
-        {title}
-        <span>.</span>
-      </h1>
+      <h1>{title}</h1>
       <div class="tags">
         {topic ? (
           <a href={base + "archive/"}>← {es ? "Archivo" : "Archive"}</a>

@@ -34,10 +34,11 @@ test("themes, language and reading controls", async ({ browser }) => {
     viewport: { width: 390, height: 650 },
   });
   await page.goto("/posts/graph/");
-  await expect(page.locator("#suggest")).toBeVisible();
+  await expect(page.locator("#suggest, .byline a")).toHaveCount(0);
   await page.locator('[aria-label="Theme"]').click();
   await page.getByText("Dark", { exact: true }).click();
-  await page.locator("#suggest").click();
+  await page.locator('[aria-label="EN · Language"]').click();
+  await page.locator('header a[lang="es"]').click();
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.locator(".reader summary").click();
@@ -67,6 +68,35 @@ test("core content without scripts", async ({ browser }) => {
   await page.goto("/");
   await page.locator(".entry").first().click();
   await expect(page.locator(".prose")).toBeVisible();
-  await page.locator(".byline a").click();
+  await page.locator('[aria-label="EN · Language"]').click();
+  await page.locator('header a[lang="es"]').click();
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
+});
+
+test("upright masthead and one language menu per edition", async ({ page }) => {
+  for (const path of [
+    "/",
+    "/es/",
+    "/posts/welcome/",
+    "/es/posts/bienvenida/",
+  ]) {
+    await page.goto(path);
+    await expect(
+      page.locator(".brand img,.brand svg,#suggest,.byline a"),
+    ).toHaveCount(0);
+    await expect(page.locator("header a[lang=es]")).toHaveCount(1);
+    expect(
+      await page
+        .locator("body *")
+        .evaluateAll((els) =>
+          els
+            .filter((el) => getComputedStyle(el).fontStyle !== "normal")
+            .map((el) => el.tagName),
+        ),
+    ).toEqual([]);
+    for (const img of await page.locator("main img").all()) {
+      await img.scrollIntoViewIfNeeded();
+      await img.evaluate((el) => (el as HTMLImageElement).decode());
+    }
+  }
 });

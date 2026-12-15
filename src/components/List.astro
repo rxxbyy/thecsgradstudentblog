@@ -1,4 +1,6 @@
 ---
+import { Image } from "astro:assets";
+import books from "../assets/books.png";
 import { type Post, type Lang, url, minutes, date } from "../lib/posts";
 interface Props {
   list: Post[];
@@ -10,67 +12,63 @@ const es = lang === "es";
 
 {list.map((p) => (
   <a class="entry" href={url(p)} lang={p.data.lang}>
-    <svg
-      class="sketch"
-      viewBox="0 0 120 84"
-      aria-hidden="true"
-      stroke="currentColor"
-      stroke-linejoin="round"
-      stroke-linecap="round"
-      stroke-width="1.65"
-      fill="var(--paper)"
-    >
-      {p.data.art === "graph" ? (
-        <>
-          <path
-            d="M12 41 42 12 76 23 107 45 73 72 37 65Z M12 41 56 42 42 12M37 65 56 42 76 23 73 72 56 42 107 45M42 12 37 65"
-            fill="none"
-          />
-          {[
-            [12, 41],
-            [42, 12],
-            [76, 23],
-            [107, 45],
-            [73, 72],
-            [37, 65],
-            [56, 42],
-          ].map(([x, y], i) => (
-            <circle
-              cx={x}
-              cy={y}
-              r={i === 6 ? 8 : 5.5}
-              fill={i === 6 || i === 2 ? "var(--clay)" : "var(--paper)"}
+    {p.data.art === "books" ? (
+      <Image
+        class="sketch"
+        src={books}
+        alt=""
+        width={300}
+        format="webp"
+        quality={88}
+      />
+    ) : (
+      <svg
+        class="sketch"
+        viewBox="0 0 120 84"
+        aria-hidden="true"
+        stroke="currentColor"
+        stroke-linejoin="round"
+        stroke-linecap="round"
+        stroke-width="1.65"
+        fill="var(--paper)"
+      >
+        {p.data.art === "graph" ? (
+          <>
+            <path
+              d="M12 41 42 12 76 23 107 45 73 72 37 65Z M12 41 56 42 42 12M37 65 56 42 76 23 73 72 56 42 107 45M42 12 37 65"
+              fill="none"
             />
-          ))}
-        </>
-      ) : p.data.art === "books" ? (
-        <>
-          {[32, 19, 6].map((y, i) => (
-            <g transform={"translate(" + (i === 1 ? 8 : 0) + " " + y + ")"}>
-              <path d="M14 22 72 4l34 13v10L49 46 14 33q-5 -6 0 -11Z" />
-              <path d="m14 22 35 13 57 -18M49 35v11m4 -8 47 -16m-45 19 33 -11" />
-              <path
-                d="m14 22 35 13v11L14 33q-5 -6 0 -11Z"
-                fill={i === 1 ? "var(--clay)" : "var(--paper)"}
+            {[
+              [12, 41],
+              [42, 12],
+              [76, 23],
+              [107, 45],
+              [73, 72],
+              [37, 65],
+              [56, 42],
+            ].map(([x, y], i) => (
+              <circle
+                cx={x}
+                cy={y}
+                r={i === 6 ? 8 : 5.5}
+                fill={i === 6 || i === 2 ? "var(--accent)" : "var(--paper)"}
               />
-              <path d="M24 27v7m4 -6v7" />
-            </g>
-          ))}
-          <path d="m37 20 35 -11 16 6 -34 11Z" fill="var(--clay)" />
-        </>
-      ) : (
-        <>
-          <path d="M25 55 18 12 92 6 99 49 111 64 36 76 25 55Z" />
-          <path d="M25 55 99 49M25 18 87 13 92 43 30 49Z M33 59l61 -6 6 8 -60 8z" />
-          <path
-            d="m37 25 9 5 -7 6m12 0 12 -1"
-            stroke="var(--clay)"
-            stroke-width="3"
-          />
-          <path d="m39 62 54 -6m-50 9 53 -6" />
-        </>
-      )}
-    </svg>
+            ))}
+          </>
+        ) : (
+          <>
+            <path d="M25 55 18 12 92 6 99 49 111 64 36 76 25 55Z" />
+            <path d="M25 55 99 49M25 18 87 13 92 43 30 49Z M33 59l61 -6 6 8 -60 8z" />
+            <path
+              d="m37 25 9 5 -7 6m12 0 12 -1"
+              stroke="var(--accent)"
+              stroke-width="3"
+            />
+            <path d="m39 62 54 -6m-50 9 53 -6" />
+          </>
+        )}
+      </svg>
+    )}
     <div>
       <h3>{p.data.title}</h3>
       <p>{p.data.summary}</p>

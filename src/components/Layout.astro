@@ -9,7 +9,6 @@ interface Props {
 }
 const { lang, title, alt, active = "" } = Astro.props;
 const es = lang === "es",
-  other = es ? "en" : "es",
   base = home(lang);
 const name = "The CS Grad Student";
 ---
@@ -40,9 +39,8 @@ const name = "The CS Grad Student";
     </a>
     <header>
       <div class="wrap flex items-center justify-between flex-wrap">
-        <a class="brand flex items-center" href={base}>
-          <img src={home("en") + "mark.svg"} width="38" height="38" alt="" />
-          {name}
+        <a class="brand" href={base} lang="en">
+          The <span>CS</span> Grad Student
         </a>
         <nav class="flex items-center" aria-label={es ? "Principal" : "Main"}>
           {[
@@ -75,7 +73,6 @@ const name = "The CS Grad Student";
               {(["en", "es"] as const).map((l) => (
                 <a
                   lang={l}
-                  data-lang={l}
                   href={
                     l === lang && active !== "404"
                       ? Astro.url.pathname
@@ -110,11 +107,6 @@ const name = "The CS Grad Student";
       </div>
     </header>
     <main class="wrap" id="main">
-      {alt && (
-        <a hidden id="suggest" data-lang={other} lang={other} href={alt}>
-          {es ? "Read in English" : "Leer en español"} →
-        </a>
-      )}
       <slot />
     </main>
     <footer class="wrap flex items-center justify-between">
@@ -122,33 +114,19 @@ const name = "The CS Grad Student";
         © {new Date().getFullYear()} {name}
       </span>
       <div class="flex gap-5">
-        <a href={base + "archive/"}>{es ? "Archivo" : "Archive"}</a>
+        {active === "article" && (
+          <a href={base + "archive/"}>{es ? "Archivo" : "Archive"}</a>
+        )}
         <a href={base + "rss.xml"}>RSS ↗</a>
       </div>
     </footer>
     <script>
       const html = document.documentElement;
-      const get = (k: string) => {
-        try {
-          return localStorage.getItem(k);
-        } catch {
-          return null;
-        }
-      };
       function save(k: string, v: string) {
         try {
           localStorage.setItem(k, v);
         } catch {}
       }
-      const preferred =
-        get("lang") ||
-        navigator.languages.find((l) => /^(en|es)\b/i.test(l))?.slice(0, 2);
-      const suggestion = document.querySelector<HTMLElement>("#suggest");
-      if (suggestion && suggestion.dataset.lang === preferred)
-        suggestion.hidden = false;
-      document
-        .querySelectorAll<HTMLElement>("[data-lang]")
-        .forEach((a) => (a.onclick = () => save("lang", a.dataset.lang!)));
       const menus = document.querySelectorAll<HTMLDetailsElement>(
         "header details,.reader details",
       );

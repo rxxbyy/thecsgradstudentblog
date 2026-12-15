@@ -1,0 +1,32 @@
+---
+import { Image } from "astro:assets";
+import plate from "../assets/plate.png";
+---
+
+<Image
+  src={plate}
+  alt=""
+  class="plate"
+  widths={[420, 660, 960, 1200]}
+  sizes="(max-width:740px) 76vw, (max-width:1200px) 40vw, 470px"
+  format="webp"
+  quality={88}
+  loading="eager"
+  fetchpriority="high"
+/>
+<script>
+  const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+  if (motion.matches)
+    requestAnimationFrame(async () => {
+      const { gsap } = await import("gsap");
+      gsap.matchMedia().add(motion.media, () => {
+        gsap.from(".plate", {
+          y: 9,
+          rotation: -1.5,
+          duration: 1.05,
+          ease: "power2.out",
+          clearProps: "transform",
+        });
+      });
+    });
+</script>
