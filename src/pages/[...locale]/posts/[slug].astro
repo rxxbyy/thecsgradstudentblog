@@ -1,6 +1,7 @@
 ---
 import { render } from "astro:content";
 import Layout from "../../../components/Layout.astro";
+import Outline from "../../../components/Outline.astro";
 import List from "../../../components/List.astro";
 import { posts, home, url, date, minutes, type Post } from "../../../lib/posts";
 import "katex/dist/katex.min.css";
@@ -18,7 +19,7 @@ interface Props {
 }
 const { post } = Astro.props;
 const { Content, headings } = await render(post);
-const sections = headings.filter((h) => h.depth === 2);
+const sections = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const {
   title,
   summary,
@@ -47,54 +48,49 @@ const related = all
   alt={alternate && url(alternate)}
   active="article"
 >
-  <article>
-    <h1>{title}</h1>
-    {summary && <p class="lead">{summary}</p>}
-    <div class="byline flex flex-wrap items-center gap-3">
-      {date(published, lang)}{" "}
-      {updated &&
-        (es ? " · Actualizado " : " · Updated ") + date(updated, lang)}{" "}
-      · {minutes(post)} {es ? "min de lectura" : "min read"}
-    </div>
-    <div class="reader enhance flex items-center gap-5">
-      <details>
-        <summary>{es ? "Tamaño del texto" : "Text size"}</summary>
-        <div class="menu">
-          {["small", "medium", "large"].map((s, i) => (
-            <button data-size={s}>
-              {
-                (es
-                  ? ["Pequeño", "Mediano", "Grande"]
-                  : ["Small", "Medium", "Large"])[i]
-              }
-            </button>
-          ))}
-        </div>
-      </details>
-      <button id="focus" data-exit={es ? "Salir" : "Exit focus"}>
-        {es ? "Concentración" : "Focus"}
-      </button>
-      <button id="full" hidden>
-        {es ? "Pantalla completa" : "Full screen"}
-      </button>
-    </div>
-    {sections.length >= 3 && (
-      <details class="outline">
-        <summary>{es ? "Contenido" : "Contents"}</summary>
-        {sections.map((h) => (
-          <a href={"#" + h.slug}>{h.text}</a>
+  <div class:list={["reading-layout", { "with-outline": sections.length > 0 }]}>
+    {sections.length > 0 && <Outline sections={sections} es={es} />}
+    <article>
+      <h1>{title}</h1>
+      {summary && <p class="lead">{summary}</p>}
+      <div class="byline flex flex-wrap items-center gap-3">
+        {date(published, lang)}{" "}
+        {updated &&
+          (es ? " · Actualizado " : " · Updated ") + date(updated, lang)}{" "}
+        · {minutes(post)} {es ? "min de lectura" : "min read"}
+      </div>
+      <div class="reader enhance flex items-center gap-5">
+        <details>
+          <summary>{es ? "Tamaño del texto" : "Text size"}</summary>
+          <div class="menu">
+            {["small", "medium", "large"].map((s, i) => (
+              <button data-size={s}>
+                {
+                  (es
+                    ? ["Pequeño", "Mediano", "Grande"]
+                    : ["Small", "Medium", "Large"])[i]
+                }
+              </button>
+            ))}
+          </div>
+        </details>
+        <button id="focus" data-exit={es ? "Salir" : "Exit focus"}>
+          {es ? "Concentración" : "Focus"}
+        </button>
+        <button id="full" hidden>
+          {es ? "Pantalla completa" : "Full screen"}
+        </button>
+      </div>
+      <div class="prose">
+        <Content />
+      </div>
+      <div class="tags">
+        {tags.map((t) => (
+          <a href={home(lang) + "topics/" + t + "/"}>#{t}</a>
         ))}
-      </details>
-    )}
-    <div class="prose">
-      <Content />
-    </div>
-    <div class="tags">
-      {tags.map((t) => (
-        <a href={home(lang) + "topics/" + t + "/"}>#{t}</a>
-      ))}
-    </div>
-  </article>
+      </div>
+    </article>
+  </div>
   {related.length > 0 && (
     <aside>
       <h2>{es ? "Para seguir leyendo" : "Related writing"}</h2>

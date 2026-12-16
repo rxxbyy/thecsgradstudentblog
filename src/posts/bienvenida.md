@@ -6,6 +6,10 @@ title: Por qué existe este blog
 summary:
 date: 2026-12-14
 tags: [bienvenida]
+ideas:
+  Ciencias computacionales: 2
+  Inteligencia artificial: 1
+  Escribir en inglés: 1
 status: published
 ---
 

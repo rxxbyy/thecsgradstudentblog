@@ -1,0 +1,371 @@
+---
+import type { Lang, Post } from "../lib/posts";
+import { buildMap } from "../map/data";
+interface Props {
+  list: Post[];
+  lang: Lang;
+}
+const { list, lang } = Astro.props;
+const es = lang === "es";
+const points = buildMap(list, lang);
+---
+
+<section id="atlas" hidden aria-label={es ? "Mapa de ideas" : "Idea map"}>
+  <div
+    class="space"
+    tabindex="0"
+    role="group"
+    aria-label={
+      es
+        ? "Explorar con las flechas, + y −. Inicio para centrar."
+        : "Explore with arrow keys, + and −. Home to recenter."
+    }
+  >
+    <canvas aria-hidden="true"></canvas>
+    {points.map((point, i) => (
+      <a
+        class="vertex"
+        href={point.links[0].href}
+        data-kind={point.kind}
+        data-neighbors={point.neighbors.join(",")}
+        aria-describedby={"preview-" + i}
+      >
+        <span>{point.label}</span>
+      </a>
+    ))}
+  </div>
+  {points.map((point, i) => (
+    <aside hidden id={"preview-" + i} class="peek" aria-label={point.label}>
+      <button class="dismiss" aria-label={es ? "Cerrar" : "Close"}>
+        ×
+      </button>
+      <div class="kind">
+        {point.kind === "post" ? (es ? "Publicación" : "Post") : point.label}
+      </div>
+      {point.links.map((link) => (
+        <a href={link.href} lang={link.lang}>
+          {point.kind !== "about" && <strong>{link.title}</strong>}
+          <small>{link.meta}</small>
+          <p>{link.excerpt}</p>
+          <span>
+            {point.kind === "about"
+              ? es
+                ? "Acerca de"
+                : "About"
+              : es
+                ? "Leer publicación"
+                : "Read post"}
+          </span>
+        </a>
+      ))}
+    </aside>
+  ))}
+  <div class="caption">
+    <h1>{es ? "Mapa de ideas" : "Idea map"}</h1>
+    <button class="view-switch list-switch">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1" />
+      </svg>
+      {es ? "Ver lista" : "List view"}
+    </button>
+  </div>
+  <div class="dock">
+    <span class="mouse-tip">
+      {es
+        ? "Arrastra para mover · Desplázate para acercar"
+        : "Drag to pan · Scroll to zoom"}
+    </span>
+    <span class="touch-tip">
+      {es ? "Toca para explorar" : "Tap to preview"}
+    </span>
+    <div class="zoom">
+      <button data-zoom="out" aria-label={es ? "Alejar" : "Zoom out"}>
+        −
+      </button>
+      <button
+        data-zoom="home"
+        aria-label={es ? "Centrar mapa" : "Recenter map"}
+        title={es ? "Centrar mapa" : "Recenter map"}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="7" />
+          <path d="M12 1v5M12 18v5M1 12h5M18 12h5" />
+          <circle cx="12" cy="12" r="1" />
+        </svg>
+      </button>
+      <button data-zoom="in" aria-label={es ? "Acercar" : "Zoom in"}>
+        +
+      </button>
+    </div>
+  </div>
+</section>
+<script>
+  import { mountMap } from "../map/controller";
+  const map = document.getElementById("atlas");
+  if (map) mountMap(map);
+</script>
+<style is:global>
+  body.mapping header .wrap,
+  body.mapping footer.wrap {
+    width: min(92%, 1440px);
+  }
+  body.mapping main.wrap {
+    width: 100%;
+  }
+  body.mapping footer.wrap {
+    margin-top: 0;
+    padding-block: 8px;
+  }
+  body.mapping header .wrap {
+    min-height: 68px;
+  }
+  body.mapping .recent {
+    display: none;
+  }
+  #atlas {
+    position: relative;
+    isolation: isolate;
+    height: calc(100dvh - 130px);
+    min-height: 480px;
+    overflow: hidden;
+    --electric: light-dark(#004be5, #79c2ff);
+  }
+  .space,
+  .space canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .space {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    overflow: clip;
+    outline-offset: -3px;
+  }
+  .space.dragging,
+  .space.dragging * {
+    cursor: grabbing;
+  }
+  #atlas .caption,
+  #atlas .dock {
+    position: absolute;
+    left: 0;
+    right: 0;
+    margin: auto;
+    width: min(92%, 1440px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+  }
+  #atlas .caption {
+    top: clamp(14px, 3vh, 38px);
+  }
+  #atlas .dock {
+    bottom: max(22px, env(safe-area-inset-bottom));
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  #atlas h1 {
+    font-size: clamp(1.65rem, 2.6vw, 2.25rem);
+    font-weight: 450;
+  }
+  #atlas button,
+  .map-switch {
+    pointer-events: auto;
+    justify-content: center;
+    color: var(--ink);
+  }
+  #atlas svg,
+  .map-switch svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+  #atlas .zoom,
+  .view-switch {
+    display: flex;
+    align-items: center;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    box-shadow: 0 2px 6px #00000008;
+  }
+  .view-switch {
+    flex: none;
+    white-space: nowrap;
+    font-size: 0.91rem;
+    padding: 0 14px;
+  }
+
+  #atlas .zoom button {
+    width: 44px;
+    font-size: 1.45rem;
+    text-decoration: none;
+    border-radius: 8px;
+  }
+  #atlas .zoom button:hover {
+    background: var(--line);
+  }
+  #atlas .zoom button:disabled {
+    opacity: 0.4;
+  }
+  .touch-tip {
+    display: none;
+  }
+  .vertex {
+    position: absolute;
+    top: 0;
+    left: 0;
+    text-decoration: none;
+    display: flex;
+    justify-content: center;
+    align-items: end;
+    -webkit-tap-highlight-color: transparent;
+    outline-offset: 5px;
+    border-radius: 8px;
+  }
+  .vertex span {
+    position: absolute;
+    top: 100%;
+    font-size: clamp(0.86rem, 1.22vw, 1.05rem);
+    line-height: 1.16;
+    letter-spacing: -0.02em;
+    width: max-content;
+    max-width: min(210px, 38vw);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    text-align: center;
+    font-weight: 550;
+    padding: 4px 7px;
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--paper) 90%, transparent);
+  }
+  .vertex[data-kind="post"] span {
+    font: 550 clamp(1.1rem, 1.85vw, 1.54rem)/1.12 var(--serif);
+    letter-spacing: -0.035em;
+    max-width: min(310px, 65vw);
+  }
+  .vertex[data-active] span {
+    color: var(--electric);
+  }
+  .dense .vertex span {
+    max-width: var(--title-width);
+    font-size: clamp(12px, 1vw, 15px);
+    line-height: 1.1;
+    padding: 2px 4px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .dense .vertex[data-active] {
+    z-index: 1;
+  }
+  .dense .vertex[data-active] span {
+    white-space: normal;
+    max-width: min(200px, 42vw);
+    background: var(--paper);
+  }
+  .compact .vertex:not([data-active]) span {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .dense .vertex {
+    min-width: 32px;
+    min-height: 34px;
+  }
+  .peek {
+    position: absolute;
+    z-index: 2;
+    width: min(306px, 92%);
+    max-height: 70%;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid color-mix(in srgb, var(--electric) 40%, var(--paper));
+    border-radius: 12px;
+    background: var(--paper);
+    box-shadow:
+      0 8px 44px #1355ff22,
+      0 1px 4px #0002;
+    padding: 17px 20px;
+  }
+  .peek a {
+    display: block;
+    text-decoration: none;
+  }
+  .peek a + a {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+  .peek .kind,
+  .peek a span {
+    color: var(--electric);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .peek .kind {
+    margin: 0 26px 9px 0;
+  }
+  .peek strong {
+    display: block;
+    font: 550 1.32rem/1.15 var(--serif);
+    letter-spacing: -0.025em;
+    margin-bottom: 6px;
+  }
+  .peek p {
+    font: 1rem/1.48 var(--serif);
+    margin: 12px 0;
+  }
+  .peek small {
+    color: var(--muted);
+  }
+  .peek a:hover span {
+    text-decoration: underline;
+  }
+  .peek button {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 44px;
+    font-size: 1.3rem;
+  }
+  @media (max-width: 650px), (pointer: coarse) {
+    .mouse-tip {
+      display: none;
+    }
+    .touch-tip {
+      display: inline;
+    }
+    #atlas .dock {
+      bottom: 12px;
+    }
+    #atlas .caption {
+      top: 12px;
+    }
+    .peek {
+      padding: 14px 16px;
+      max-height: 47%;
+    }
+    .vertex span {
+      font-size: 0.81rem;
+    }
+    .vertex[data-kind="post"] span {
+      font-size: 1.05rem;
+    }
+  }
+  @media print {
+    #atlas,
+    .map-switch {
+      display: none !important;
+    }
+    body.mapping .recent {
+      display: block;
+    }
+  }
+</style>

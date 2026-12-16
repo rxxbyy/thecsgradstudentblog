@@ -18,6 +18,9 @@ export const collections = {
       date: z.coerce.date(),
       updated: z.coerce.date().optional(),
       tags: z.array(key).min(1),
+      ideas: z
+        .record(z.string().min(1), z.number().int().positive())
+        .optional(),
       minutes: z.number().int().positive().optional(),
       status: z.enum(["published", "example", "draft"]),
       sourceHash: z.string().optional(),

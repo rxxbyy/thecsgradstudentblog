@@ -1,0 +1,252 @@
+---
+import type { MarkdownHeading } from "astro";
+interface Props {
+  sections: MarkdownHeading[];
+  es: boolean;
+}
+const { sections, es } = Astro.props;
+const title = es ? "En esta publicación" : "On this page";
+---
+
+<nav class="post-outline" aria-label={title}>
+  <span class="post-outline-heading">{title}</span>
+  <button
+    aria-controls="section-links"
+    aria-expanded="false"
+    class="post-outline-toggle"
+  >
+    <svg
+      width="17"
+      height="17"
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      aria-hidden="true"
+    >
+      <path d="M2 4h16M2 10h11M2 16h16" />
+    </svg>
+    <span>{title}</span>
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      aria-hidden="true"
+    >
+      <path d="m3 6 5 5 5-5" />
+    </svg>
+  </button>
+  <div id="section-links">
+    {sections.map(({ slug, text, depth }) => (
+      <a class:list={[{ subsection: depth === 3 }]} href={"#" + slug}>
+        {text}
+      </a>
+    ))}
+  </div>
+</nav>
+
+<style is:global>
+  .post-outline {
+    --rail-top: 4.5rem;
+    font-size: 0.925rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    background: var(--paper);
+    align-self: start;
+  }
+  .post-outline-heading {
+    display: block;
+    margin-bottom: 0.9rem;
+    font-weight: 600;
+  }
+  .post-outline-toggle,
+  .focused .post-outline {
+    display: none;
+  }
+  #section-links {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    max-height: calc(100dvh - var(--rail-top) - 5rem);
+  }
+  .post-outline a {
+    display: block;
+    color: var(--muted);
+    border-left: 2px solid var(--line);
+    padding: 0.52rem 0 0.52rem 1rem;
+    text-underline-offset: 0.18em;
+  }
+  .post-outline a.subsection {
+    padding-left: 2rem;
+    font-size: 0.95em;
+  }
+  .post-outline a[aria-current="location"] {
+    color: var(--ink);
+    font-weight: 650;
+    border-color: currentColor;
+  }
+  @media screen and (min-width: 56rem) {
+    body:not(.focused) main.wrap:has(.with-outline) {
+      width: min(92%, 75rem);
+    }
+    body:not(.focused) .with-outline {
+      display: grid;
+      grid-template-columns: minmax(11rem, 1fr) minmax(0, 43rem) minmax(0, 1fr);
+      column-gap: clamp(2rem, 3.5vw, 3rem);
+    }
+    .with-outline article {
+      width: 100%;
+      min-width: 0;
+    }
+    main:has(.with-outline) > aside {
+      max-width: 43rem;
+      margin-inline: auto;
+    }
+    .post-outline {
+      position: sticky;
+      top: var(--rail-top);
+      margin-top: clamp(3rem, 6vw, 6rem);
+    }
+  }
+  @media screen and (min-width: 56rem) and (max-width: 74rem) {
+    body:not(.focused) .with-outline {
+      grid-template-columns: minmax(11rem, 1fr) minmax(0, 43rem);
+    }
+    main:has(.with-outline) > aside {
+      margin-right: 0;
+    }
+  }
+  @media screen and (width < 56rem) {
+    .post-outline {
+      margin-top: 1rem;
+    }
+    .js .post-outline {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      margin-top: 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .js .post-outline-heading {
+      display: none;
+    }
+    .js .post-outline-toggle {
+      display: flex;
+      width: 100%;
+      gap: 0.65rem;
+      height: 44px;
+    }
+    .post-outline-toggle span {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: left;
+    }
+    .post-outline-toggle[aria-expanded="true"] svg:last-child {
+      transform: rotate(180deg);
+    }
+    .js .post-outline-toggle[aria-expanded="false"] + #section-links {
+      display: none;
+    }
+    .js #section-links {
+      position: absolute;
+      top: 100%;
+      inset-inline: 0;
+      background: var(--paper);
+      padding: 0.6rem 0 1rem;
+      max-height: 55dvh;
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 8px 12px #0001;
+    }
+    .post-outline a {
+      padding-block: 0.75rem;
+    }
+    body:not(.focused) .with-outline .reader {
+      top: 45px;
+    }
+    .with-outline .prose > * {
+      scroll-margin-top: 8rem;
+    }
+  }
+</style>
+
+<script>
+  const outline = document.querySelector<HTMLElement>(".post-outline");
+  if (outline) {
+    const button = outline.querySelector("button")!;
+    const links = outline.querySelector<HTMLElement>("#section-links")!;
+    const entries = Array.from(links.querySelectorAll("a"), (link) => ({
+      link,
+      heading: document.getElementById(decodeURIComponent(link.hash.slice(1)))!,
+    }));
+    const prose = document.querySelector<HTMLElement>("article .prose")!;
+    let current = -1;
+    function reveal() {
+      const item = entries[current]?.link;
+      if (!item) return;
+      const box = links.getBoundingClientRect(),
+        rect = item.getBoundingClientRect();
+      if (rect.top < box.top) links.scrollTop += rect.top - box.top;
+      else if (rect.bottom > box.bottom)
+        links.scrollTop += rect.bottom - box.bottom;
+    }
+    function track() {
+      const line = Math.max(130, innerHeight * 0.22);
+      let index = 0;
+      for (let i = 0; i < entries.length; i++) {
+        if (entries[i].heading.getBoundingClientRect().top > line) break;
+        index = i;
+      }
+      if (
+        scrollY > 0 &&
+        scrollY + innerHeight >= document.documentElement.scrollHeight - 1
+      )
+        index = entries.length - 1;
+      if (index === current) return;
+      entries[current]?.link.removeAttribute("aria-current");
+      current = index;
+      const active = entries[index].link;
+      active.setAttribute("aria-current", "location");
+      button.querySelector("span")!.textContent = active.textContent;
+      reveal();
+    }
+    const close = () => button.setAttribute("aria-expanded", "false");
+    button.onclick = () => {
+      const open = button.getAttribute("aria-expanded") !== "true";
+      button.setAttribute("aria-expanded", String(open));
+      if (open) reveal();
+    };
+    document.addEventListener("click", (e) => {
+      if (!button.contains(e.target as Node)) close();
+    });
+    outline.addEventListener("keydown", (e) => {
+      if (
+        e.key === "Escape" &&
+        button.getAttribute("aria-expanded") === "true"
+      ) {
+        close();
+        button.focus();
+      }
+    });
+    outline.addEventListener("focusout", (e) => {
+      if (!outline.contains(e.relatedTarget as Node)) close();
+    });
+    let frame = 0;
+    function schedule() {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        track();
+      });
+    }
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    window.addEventListener("pageshow", schedule);
+    new ResizeObserver(schedule).observe(prose);
+    track();
+  }
+</script>

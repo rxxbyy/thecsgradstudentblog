@@ -6,6 +6,10 @@ title: Why this blog exists
 summary:
 date: 2026-12-14
 tags: [welcome]
+ideas:
+  Computer science: 1
+  Artificial intelligence: 2
+  Writing in English: 2
 status: published
 ---
 

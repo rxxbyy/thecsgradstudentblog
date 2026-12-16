@@ -136,3 +136,101 @@ test("welcome posts link to local About pages with social profiles", async ({
     }
   }
 });
+
+test("the map previews a passage and opens it in the original post", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const node = page.getByRole("link", {
+    name: "Computer science",
+    exact: true,
+  });
+  await node.hover();
+  await expect(node).toHaveAttribute("data-active", "");
+  const preview = page.locator(".peek:visible");
+  await expect(preview).toContainText("The purpose of this blog");
+  await preview.getByRole("link").click();
+  await expect(page).toHaveURL(/posts\/welcome\/#passage-1$/);
+  await expect(page.locator("#passage-1")).toContainText(
+    "The purpose of this blog",
+  );
+});
+test("pan, zoom, reset and switch to the static list", async ({ page }) => {
+  await page.goto("/");
+  const first = page.locator(".vertex").first();
+  const pos = () => first.evaluate((el) => el.style.transform);
+  await expect(first).toBeVisible();
+  const initial = await pos();
+  await page.mouse.move(100, 260);
+  await page.mouse.down();
+  await page.mouse.move(160, 310, { steps: 4 });
+  await page.mouse.up();
+  expect(await pos()).not.toBe(initial);
+  await page.getByRole("button", { name: "Recenter map" }).click();
+  expect(await pos()).toBe(initial);
+  await page.getByRole("button", { name: "Zoom in" }).click();
+  expect(await pos()).not.toBe(initial);
+  await first.focus();
+  await expect(page.locator(".peek:visible")).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".peek:visible")).toHaveCount(0);
+  await page.getByRole("button", { name: "List view" }).click();
+  await expect(page.locator(".recent")).toBeVisible();
+  await expect(page.locator(".recent .view-switch")).toHaveText("Map view");
+  await expect(page.getByText("All posts", { exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Map view" }).click();
+  await expect(first).toBeVisible();
+});
+test("touch previews in Spanish before following a link", async ({
+  browser,
+}) => {
+  const page = await browser.newPage({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 375, height: 740 },
+  });
+  await page.goto("/es/");
+  await page
+    .getByRole("link", { name: "Inteligencia artificial", exact: true })
+    .tap();
+  const preview = page.locator(".peek:visible");
+  await expect(preview).toContainText("No estaré usando IA");
+  await preview.getByRole("link").tap();
+  await expect(page).toHaveURL(/es\/posts\/bienvenida\/#passage-1$/);
+});
+
+test("the left outline tracks scrolling in both directions", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 620 });
+  await page.goto("/posts/graph/");
+  const nav = page.getByRole("navigation", { name: "On this page" });
+  const active = nav.locator('[aria-current="location"]');
+  await expect(active).toHaveText("A tiny graph");
+  await page
+    .locator(".prose h2")
+    .nth(1)
+    .evaluate((el) => el.scrollIntoView());
+  await expect(active).toHaveText("Follow the queue");
+  await expect(nav).toBeInViewport();
+  await nav.getByText("Count the work").click();
+  await expect(active).toHaveText("Count the work");
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect(active).toHaveText("A tiny graph");
+  await page.goto("/posts/welcome/");
+  await expect(nav).toHaveCount(0);
+});
+
+test("mobile section picker jumps to a heading and closes", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 680 });
+  await page.goto("/es/posts/grafo/");
+  const nav = page.getByRole("navigation", { name: "En esta publicación" });
+  const toggle = nav.getByRole("button");
+  await toggle.click();
+  await nav.getByRole("link", { name: "Seguir la cola" }).click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(toggle).toHaveText("Seguir la cola");
+  await expect(page.locator(".prose h2").nth(1)).toBeInViewport();
+});

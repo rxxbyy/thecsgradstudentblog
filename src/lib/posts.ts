@@ -25,8 +25,7 @@ export async function posts() {
       "posts",
       (p) =>
         p.data.status === "published" ||
-        (p.data.status === "example" &&
-          (import.meta.env.DEV || import.meta.env.EXAMPLES === "1")),
+        (p.data.status === "example" && import.meta.env.EXAMPLES === "1"),
     )
   ).sort((a, b) => +b.data.date - +a.data.date);
   for (const p of list) {

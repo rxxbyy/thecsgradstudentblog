@@ -1,4 +1,5 @@
 ---
+import IdeaMap from "../components/IdeaMap.astro";
 import Layout from "../components/Layout.astro";
 import List from "../components/List.astro";
 import { languages, posts, edition, home, type Lang } from "../lib/posts";
@@ -52,17 +53,21 @@ const year = (p: (typeof list)[number]) => p.data.date.getUTCFullYear();
   active={path}
 >
   {!path ? (
-    <section class="recent">
-      <div class="section-bar flex items-center justify-between">
-        <h1>{es ? "Publicaciones recientes" : "Recent posts"}</h1>
-        {list.length > 5 && (
-          <a href={base + "posts/"}>
-            {es ? "Ver todas" : "All posts"} <span>→</span>
-          </a>
-        )}
-      </div>
-      <List heading="h2" list={list.slice(0, 5)} lang={lang} />
-    </section>
+    <>
+      {list.length > 0 && <IdeaMap list={list} lang={lang} />}
+      <section class="recent">
+        <div class="section-bar flex items-center justify-between">
+          <h1>{es ? "Publicaciones" : "Posts"}</h1>
+          <button hidden class="view-switch map-switch">
+            <svg viewBox="0 0 24 24" aria-hidden="true" stroke-linejoin="round">
+              <path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15" />
+            </svg>
+            {es ? "Ver mapa" : "Map view"}
+          </button>
+        </div>
+        <List heading="h2" list={list} lang={lang} />
+      </section>
+    </>
   ) : path === "about" ? (
     <section class="about">
       <h1>{title}</h1>
@@ -114,9 +119,6 @@ const year = (p: (typeof list)[number]) => p.data.date.getUTCFullYear();
           <a class="inline-flex items-center min-h-11" rel="me" href="https://www.linkedin.com/in/manuel21/">LinkedIn</a>
           <a class="inline-flex items-center min-h-11" rel="me" href="https://github.com/rxxbyy">GitHub</a>
         </div>
-        <a href={base + "posts/"}>
-          {es ? "Ver publicaciones" : "Browse posts"} →
-        </a>
       </div>
     </section>
   ) : (

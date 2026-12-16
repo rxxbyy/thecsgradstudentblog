@@ -4,7 +4,7 @@ A bilingual, static Astro blog about a computer science master's at CICESE. Tail
 
 ## Local development
 
-Use the Node version in `.node-version`. Run `npm ci` and `npm run dev`. The preview includes a bilingual example with math, code and footnotes. Run `npm run build` followed by `npm run preview` to see the publication build.
+Use the Node version in `.node-version`. Run `npm ci` and `npm run dev`. The default preview shows published posts only. Use `EXAMPLES=1 npm run dev` to include the bilingual test fixture with math, code and footnotes. Run `npm run build` followed by `npm run preview` to see the publication build.
 
 ## Publishing an essay
 
@@ -13,6 +13,18 @@ Use the Node version in `.node-version`. Run `npm ci` and `npm run dev`. The pre
 3. Optional fields include `updated` and `minutes` (override the approximate 220 prose words/minute). Use second-level headings for sections. Three or more generate an outline. Use fenced code with language names, dollar signs for math, descriptive alt text and relative Markdown images alongside the post. Astro processes local images at build time.
 4. Move reviewed files into `src/posts/` and set `status: published`. Only published articles go into production. An absent translation falls back to the original in the other posts index. Topic IDs are shared. The Markdown body, including references and internal links, belongs to each edition.
 5. Run the checks below. A push to main publishes via GitHub Actions. Revert a faulty commit and push to roll back.
+
+## Idea map
+
+The home page starts with a pannable isometric map. The list stays available without scripts. Each article gets a node automatically. Posts sharing a tag link in date order. To attach an idea to a passage, add an optional `ideas` mapping in that edition's frontmatter. Numbers count top-level prose paragraphs starting at one.
+
+```yaml
+ideas:
+  Computer science: 1
+  Writing in English: 2
+```
+
+Reuse an idea label across posts to show the related excerpts together. Keep the paragraph numbers and labels current when editing or translating. The preview uses the actual paragraph text. Check each language separately.
 
 ## Optional local translation
 

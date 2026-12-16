@@ -74,10 +74,9 @@ summary {
 }
 button,
 summary,
-nav a,
+header nav a,
 .menu a,
-footer a,
-.section-bar a {
+footer a {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
@@ -105,13 +104,13 @@ header .wrap {
   min-height: 76px;
   gap: 2rem;
 }
-nav {
+header nav {
   gap: 2rem;
 }
-nav a {
+header nav a {
   position: relative;
 }
-nav a[aria-current]:after {
+header nav a[aria-current]:after {
   content: "";
   height: 2px;
   background: var(--ink);
@@ -194,19 +193,13 @@ address,
   letter-spacing: -0.016em;
 }
 .section-bar {
+  gap: 0.75rem;
   padding-bottom: 1.15rem;
 }
 h2 {
   font-size: 2.05rem;
   font-weight: 500;
   letter-spacing: -0.045em;
-}
-.section-bar a {
-  font-size: 0.98rem;
-}
-.section-bar span {
-  font-size: 1.5rem;
-  line-height: 1;
 }
 .entry {
   display: grid;
@@ -264,7 +257,6 @@ aside h2 {
   margin: 1.5rem 0;
 }
 .tags a,
-.outline a,
 .prose a,
 .about > a {
   color: var(--ink);
@@ -303,24 +295,19 @@ article h1 {
   left: 0;
   right: auto;
 }
-.reader summary:after,
-.outline summary:after {
+.reader summary:after {
   content: "＋";
 }
-.reader details[open] summary:after,
-.outline[open] summary:after {
+.reader details[open] summary:after {
   content: "−";
-}
-.outline {
-  margin-top: 1rem;
-}
-.outline a {
-  display: block;
-  padding: 0.25rem;
 }
 .prose {
   font: 400 var(--reading)/1.67 var(--serif);
   margin: 2rem auto 3rem;
+}
+.prose > p:target {
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  outline: 0.32em solid color-mix(in srgb, currentColor 7%, transparent);
 }
 .prose > * {
   margin-block: 1.15em;
@@ -394,7 +381,7 @@ html:not(.js) .enhance,
     min-height: 64px;
     gap: 0.5rem;
   }
-  nav {
+  header nav {
     gap: clamp(0.6rem, 3.5vw, 1.6rem);
     font-size: clamp(0.82rem, 3.6vw, 0.96rem);
   }
@@ -418,7 +405,6 @@ html:not(.js) .enhance,
     padding-bottom: 0.9rem;
     flex-wrap: wrap;
   }
-  .section-bar a,
   .meta {
     font-size: 0.85rem;
   }
@@ -458,7 +444,7 @@ html:not(.js) .enhance,
   header,
   footer,
   .reader,
-  .outline,
+  .post-outline,
   aside,
   .tags {
     display: none !important;
